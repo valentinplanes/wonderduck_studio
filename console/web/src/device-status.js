@@ -1,4 +1,5 @@
 import { deviceFresh, imuFresh, SAMPLE_MAX_AGE_MS, SERVO_STATUS_MAX_AGE_MS, servoStatus } from './state-status.js';
+import { batteryText } from './battery.js';
 import { lowVoltageWarning } from './sidebar.js';
 import { setLocalizedAttribute, setLocalizedText } from '../../../webpadd/web/language.js';
 
@@ -113,7 +114,7 @@ export function createDeviceStatus({ toast }) {
       const motorTemperature = number(motor?.temperature, 0, ' °C');
       const warning = lowVoltageWarning(lowVoltage);
       const voltage = warning && Number.isFinite(lowVoltage.voltage_v) ? lowVoltage.voltage_v : batteryVoltage;
-      setText('runtime-battery', number(voltage, 1, ' V'));
+      setText('runtime-battery', Number.isFinite(voltage) ? batteryText(voltage, warning ? null : state.robot?.battery_runtime_min) : '--');
       get('runtime-battery').classList.toggle('low-voltage', warning);
       get('runtime-battery').title = warning ? '电压过低，请及时充电' : '电池电压';
       setText('runtime-motor', motorTemperature !== '--' && Number.isInteger(motor?.id)

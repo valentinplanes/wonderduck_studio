@@ -1054,6 +1054,7 @@ function renderState() {
     fresh: sidebarFresh,
     lowVoltage,
     warning: lowVoltageActive,
+    runtimeMinutes: state.robot?.battery_runtime_min,
   });
   if (!(handoff && !connectionError && ((state.online && !fresh) || waitingForFirstSample(state)))) {
     const calibrating = !!state.calibration?.active || !!state.head_calibration?.active;

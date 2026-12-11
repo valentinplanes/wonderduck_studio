@@ -9,6 +9,8 @@ import socket
 import threading
 import time
 
+from app.robot.battery import BatteryRuntime, lipo_percent
+
 from app.robot.protocol import (
     JOINTS, REGISTERS, ACCESSORY_SERVO_IDS, discovered_joint, joint_id, raw_to_degrees, servo_faults,
 )
@@ -409,12 +411,16 @@ class RobotdController:
         if self.tof_enabled:
             calls += (("robot.obstacleStatus", {}),)
         previous_error = None
+        runtime = BatteryRuntime()
         while not self.stop.is_set():
             try:
                 result = self.query(calls)
+                battery = result["robot.health"].get("battery") or {}
                 details = dict(robot=dict(health=result["robot.health"], mode=result["robot.mode"],
                                           control=result["robot.humanControl"],
-                                          low_voltage=result["robot.lowVoltageStatus"]))
+                                          low_voltage=result["robot.lowVoltageStatus"],
+                                          battery_runtime_min=runtime.update(time.monotonic(),
+                                                                             lipo_percent(battery.get("volts")))))
                 if self.tof_enabled:
                     obstacle = result["robot.obstacleStatus"]
                     status = obstacle.get("sensor_status")

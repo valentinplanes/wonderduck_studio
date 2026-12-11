@@ -1,3 +1,4 @@
+import { batteryText } from './battery.js';
 // Sidebar state shared by all workspaces.
 import { deviceFresh, SAMPLE_MAX_AGE_MS, SERVO_STATUS_MAX_AGE_MS } from './state-status.js';
 import { setLocalizedAttribute, setLocalizedText } from '../../../webpadd/web/language.js';
@@ -80,11 +81,11 @@ export function createLowVoltageIndicator() {
   };
 }
 
-export function renderTopbarVoltage($, { calibrating, voltage, fresh, lowVoltage, warning }) {
+export function renderTopbarVoltage($, { calibrating, voltage, fresh, lowVoltage, warning, runtimeMinutes }) {
   calibrating = Boolean(calibrating) && !warning;
   const output = $('topbar-voltage');
   const shownVoltage = warning && Number.isFinite(lowVoltage?.voltage_v) ? lowVoltage.voltage_v : voltage;
-  const text = calibrating ? '采集中' : (fresh || warning) && Number.isFinite(shownVoltage) ? `${shownVoltage.toFixed(1)} V` : '--';
+  const text = calibrating ? '采集中' : (fresh || warning) && Number.isFinite(shownVoltage) ? batteryText(shownVoltage, warning ? null : runtimeMinutes) : '--';
   const label = warning ? '电压过低，请及时充电' : calibrating ? 'IMU 校准采集中' : '电池电压';
   setLocalizedText(output, text);
   setLocalizedAttribute(output, 'aria-label', label);
