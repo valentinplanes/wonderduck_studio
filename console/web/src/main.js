@@ -21,6 +21,7 @@ import { createActionEditor } from './action-editor.js';
 import { createCameraPreview } from './camera-preview.js';
 import { createMediaPreview } from './media-preview.js';
 import { createNetworkControls } from './network.js';
+import { createJoyconControls } from './joycon.js';
 import { createModelControls } from './models.js';
 import { createWorkspaceVisuals } from './workspace-visuals.js';
 import { createReleaseConfirmation } from './release-confirm.js';
@@ -147,7 +148,7 @@ $('camera-enabled').addEventListener('change', () => updateCameraPreview());
 async function request(path, body, timeoutMs = null, signal = null) {
   const headers = requestHeaders();
   if (path === 'state' && document.hidden && workspaces.current === 'status') headers['X-Studio-Workspace'] = '';
-  const timeout = AbortSignal.timeout(timeoutMs ?? (path === 'workspace' && body?.rest_before ? 150000 : path === 'workspace' || path === 'emergency-release' || body?.action === 'servo_debug' || path === 'control-actions' && body?.operation !== 'list' ? 60000 : path.startsWith('models/online') && body ? 30000 : path === 'network/scan' ? 20000 : path === 'camera/offer' ? 14000 : 6500));
+  const timeout = AbortSignal.timeout(timeoutMs ?? (path === 'workspace' && body?.rest_before ? 150000 : path === 'workspace' || path === 'emergency-release' || body?.action === 'servo_debug' || path === 'control-actions' && body?.operation !== 'list' ? 60000 : path.startsWith('models/online') && body ? 30000 : path === 'network/scan' ? 20000 : path === 'joycon/pair' ? 135000 : path === 'joycon/connect' ? 30000 : path === 'joycon/forget' ? 15000 : path === 'camera/offer' ? 14000 : 6500));
   const response = await fetch(`/api/${path}`, {
     method: body ? 'POST' : 'GET',
     headers,
@@ -322,6 +323,8 @@ function renderImuComparison() {
 
 const deviceStatus = createDeviceStatus({ toast });
 const networkControls = createNetworkControls({ request, confirmAction, iconsRefresh, toast: workspaceToast('network') });
+const joyconControls = createJoyconControls({ request, confirmAction, toast: workspaceToast('network'),
+  supported: () => !!info?.supports_joycon });
 const modelControls = createModelControls({ request, requestHeaders, refreshSession, confirmAction, toast: workspaceToast('models'),
   supportsUpdates: () => !!info?.supports_model_update_resume,
   supportsOnline: () => !!info?.supports_model_update_resume && !!info?.supports_online_models
@@ -919,7 +922,7 @@ const workspaces = createWorkspaceController({
     if (displayedWorkspace !== page) {
       if (displayedWorkspace) toast.clearWorkspace(displayedWorkspace);
       displayedWorkspace = page;
-      if (page !== 'network') networkControls.setActive(false);
+      if (page !== 'network') { networkControls.setActive(false); joyconControls.setActive(false); }
       if (page !== 'models') modelControls.setActive(false);
     }
     updateCameraPreview(page);
@@ -933,6 +936,7 @@ const workspaces = createWorkspaceController({
   onReady(page, restoring) {
     if (page === 'control') notifyFrames('studio-custom-models');
     networkControls.setActive(page === 'network');
+    joyconControls.setActive(page === 'network');
     modelControls.setActive(page === 'models');
     workspaceVisuals.setCalibrationActive(page === 'calibration');
     updateControls();
@@ -953,6 +957,7 @@ const workspaces = createWorkspaceController({
   },
   onFailure(error, restoring) {
     networkControls.setActive(false);
+    joyconControls.setActive(false);
     modelControls.setActive(false);
     workspaceVisuals.setCalibrationActive(false);
     if (restoring) toast('恢复当前工作区失败：' + error.message, true);

@@ -161,6 +161,20 @@
             <p id="network-empty" class="network-empty">尚无扫描结果</p>
           </div>
         </section>
+        <section id="joycon-section" class="network-section joycon-section" aria-label="手柄" hidden>
+          <div class="network-section-heading"><h2>手柄 / Joy-Con</h2><button id="joycon-pair" class="primary network-action" type="button"><i data-lucide="gamepad-2"></i>配对新手柄</button></div>
+          <p id="joycon-pad" class="joycon-pad" role="status">--</p>
+          <div id="joycon-pairing" class="joycon-pairing" role="status" hidden>
+            <span>按住手柄侧轨上的小同步键，直到指示灯来回闪烁</span><strong id="joycon-countdown"></strong>
+          </div>
+          <div id="joycon-list" class="network-list"></div>
+          <p id="joycon-empty" class="network-empty" hidden>尚未配对手柄</p>
+          <div class="network-section-heading joycon-mapping-heading"><h3>按键映射</h3>
+            <div id="joycon-tabs" class="joycon-tabs" role="tablist" aria-label="按键映射视图"></div>
+          </div>
+          <div id="joycon-mapping" class="joycon-mapping" data-i18n-skip></div>
+          <p id="joycon-right-note" class="network-empty">单手右手柄映射待确认</p>
+        </section>
       </section>
       <section class="feedback-workspace" data-workspace-panel="feedback" aria-labelledby="feedback-heading" hidden>
         <div class="workspace-heading"><h1 id="feedback-heading">反馈建议</h1></div>

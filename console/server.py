@@ -11,6 +11,7 @@ import mimetypes
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import signal
 import subprocess
@@ -45,6 +46,8 @@ from app.system.secure_transport import SecureTransport
 STATE_DIAGNOSTIC_LOCK = threading.Lock()
 STATE_DIAGNOSTIC_LAST = 0.0
 FAN_CONTROL_CONFIG = Path("/etc/robot/fan-control.json")
+JOYCON_PAIRING = threading.Lock()
+MAC_ADDRESS = re.compile(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
 
 
 class InvalidSession(PermissionError):
@@ -62,6 +65,14 @@ def load_fan_control(root):
         sys.path.insert(0, scripts)
     import fan_control
     return fan_control
+
+
+def load_joycon(root):
+    scripts = str(root / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import joycon
+    return joycon
 
 
 def supports_fan_control(root):
@@ -256,6 +267,38 @@ class Handler(BaseHTTPRequestHandler):
                 return
         self.send_json(dict(**settings, min_threshold_c=40, max_threshold_c=85))
 
+    def joycon(self, path, command=None):
+        if not getattr(self.server, "supports_joycon", False):
+            self.send_json(dict(error="当前设备不支持手柄管理"), 404)
+            return
+        joycon = load_joycon(self.server.robot_root)
+        if command is None:
+            self.send_json(joycon.status())
+            return
+        if self.headers.get("X-Studio-Workspace") != "network":
+            raise PermissionError("请先打开网络管理")
+        if path == "/api/joycon/pair":
+            seconds = command.get("seconds", 60)
+            if type(seconds) not in (int, float):
+                raise ValueError("配对时长无效")
+            if not JOYCON_PAIRING.acquire(blocking=False):
+                self.send_json(dict(error="另一个手柄配对正在进行", code="joycon_pairing"), 409)
+                return
+            try:
+                result = joycon.pair(seconds=int(min(120, max(10, seconds))))
+            finally:
+                JOYCON_PAIRING.release()
+        elif path in ("/api/joycon/connect", "/api/joycon/forget"):
+            address = command.get("address")
+            if not isinstance(address, str) or not MAC_ADDRESS.fullmatch(address):
+                raise ValueError("手柄地址无效")
+            result = (joycon.connect(address) if path == "/api/joycon/connect"
+                      else joycon.forget(address))
+        else:
+            self.send_json(dict(error="不存在的接口"), 404)
+            return
+        self.send_json(result)
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/api/language" and self.server.studio:
@@ -337,6 +380,7 @@ class Handler(BaseHTTPRequestHandler):
                                 workspaces=sorted(workspaces) if getattr(self.server, "studio", False) else None,
                                 tof_enabled=tof_enabled, head_imu_enabled=head_imu_enabled,
                                 supports_fan_control=getattr(self.server, "supports_fan_control", False),
+                                supports_joycon=getattr(self.server, "supports_joycon", False),
                                 supports_software_update=(getattr(self.server, "studio", False) and not self.controller.demo
                                     and software_update.available(self.server.robot_root)),
                                 software_rollback_backup=software_update.rollback_backup(self.server.robot_root)
@@ -462,6 +506,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/network":
             try:
                 self.send_json(network.status())
+            except (RuntimeError, OSError, ValueError) as error:
+                self.send_json(dict(error=str(error)), 503)
+        elif path == "/api/joycon":
+            try:
+                self.require_session()
+                self.joycon(path)
+            except InvalidSession as error:
+                self.send_json(dict(error=str(error), code="invalid_session"), 403)
+            except PermissionError as error:
+                self.send_json(dict(error=str(error)), 403)
             except (RuntimeError, OSError, ValueError) as error:
                 self.send_json(dict(error=str(error)), 503)
         elif path in model_http.GET_ROUTES or path == "/api/models/export":
@@ -694,6 +748,9 @@ class Handler(BaseHTTPRequestHandler):
                              "/api/network/hotspot": lambda: network.hotspot()}[path]
                 self.send_json(operation())
                 return
+            if path.startswith("/api/joycon/"):
+                self.joycon(path, command)
+                return
             studio = hasattr(self.controller, "authorize")
             if path == "/api/head-imu/calibration" and not getattr(self.server, "head_imu_enabled", True):
                 raise PermissionError("头部 IMU 已禁用")
@@ -883,6 +940,7 @@ def main():
         server.auxiliary_imu = auxiliary_imu
         server.head_imu_enabled = head_imu_enabled
         server.supports_fan_control = args.studio and not args.demo and supports_fan_control(args.robot_root)
+        server.supports_joycon = args.studio and not args.demo and (args.robot_root / "scripts/joycon.py").is_file()
         server.static = Path(args.static).resolve()
         server.actions_directory = Path(__file__).resolve().parent / "actions"
         server.action_documents = ActionDocuments(Path(__file__).resolve().parent / "action-groups")

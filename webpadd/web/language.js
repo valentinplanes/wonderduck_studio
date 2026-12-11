@@ -1236,6 +1236,21 @@ const ENGLISH = new Map(Object.entries({
   '头部 IMU 已禁用': 'Head IMU is disabled',
   '开关无效': 'Invalid switch value',
   'TOF 已禁用，避障行走不可用': 'ToF is disabled. Obstacle avoidance is unavailable',
+  '手柄': 'Joy-Con controllers', '手柄 / Joy-Con': 'Joy-Con', '配对新手柄': 'Pair a Joy-Con',
+  '按住手柄侧轨上的小同步键，直到指示灯来回闪烁': 'Hold the small sync button on the Joy-Con\u2019s rail until the lights sweep',
+  '尚未配对手柄': 'No Joy-Cons paired', '按键映射': 'Button mapping', '按键映射视图': 'Mapping view',
+  '单手右手柄映射待确认': 'Right-only layout to be confirmed', '重新连接': 'Reconnect', '移除': 'Forget',
+  '电量满': 'Battery full', '电量高': 'Battery high', '电量正常': 'Battery normal', '电量低': 'Battery low',
+  '电量极低': 'Battery critical', '充电中': 'Charging',
+  '离线': 'Offline', '等待手势': 'Waiting for gesture', '单手柄': 'Single', '双手柄': 'Dual',
+  '左手柄单手模式已启用': 'Single left Joy-Con active', '右手柄单手模式已启用': 'Single right Joy-Con active',
+  '双手柄已启用': 'Dual Joy-Cons active', '未连接手柄': 'No Joy-Con connected',
+  '等待手势：单手柄按 ZL+L（或 ZR+R），双手柄两侧各按一个扳机': 'Waiting for gesture: press ZL+L (or ZR+R) for one Joy-Con, or one trigger on each for both',
+  '已配对左手柄': 'Left Joy-Con paired', '已配对右手柄': 'Right Joy-Con paired', '已配对手柄': 'Joy-Con paired',
+  '未发现手柄': 'No Joy-Con found', '手柄已连接': 'Joy-Con connected', '手柄已移除': 'Joy-Con forgotten',
+  '移除手柄': 'Forget Joy-Con', '移除后需要重新配对才能使用此手柄。是否继续？': 'You will need to pair this Joy-Con again to use it. Continue?',
+  '当前设备不支持手柄管理': 'This device does not support Joy-Con management', '配对时长无效': 'Invalid pairing duration',
+  '另一个手柄配对正在进行': 'Another Joy-Con pairing is in progress', '手柄地址无效': 'Invalid Joy-Con address',
 }));
 
 const CHINESE = new Map([...ENGLISH].map(([source, target]) => [target, source]));
@@ -1432,6 +1447,7 @@ const DYNAMIC = [
   [/^扫描(已停止|完成)：发现 (\d+) 个舵机，ID (.+)$/, (_, state, count, ids) => `Scan ${state === '完成' ? 'complete' : 'stopped'}: found ${count} servos, IDs ${ids === '无' ? 'none' : ids.replaceAll('、', ', ')}`],
   [/^ID (\d+) · 舵机参数$/, (_, id) => `ID ${id} · servo parameters`],
   [/^ID (\d+) 未连接或数据已过期$/, (_, id) => `ID ${id} is disconnected or its data is stale`],
+  [/^剩余 (\d+) 秒$/, (_, seconds) => `${seconds} s left`],
 ];
 
 function translateStatusDetails(rest) {
@@ -1529,6 +1545,8 @@ const MESSAGE_PREFIXES = new Map(Object.entries({
   '声卡音量操作失败': 'Sound card volume operation failed', '声卡返回无效文本': 'Sound card returned invalid text',
   '音量任务失败': 'Volume task failed',
   '串口交接未确认': 'Serial port handover not confirmed',
+  '手柄状态读取失败': 'Could not read Joy-Con status', '配对失败': 'Pairing failed',
+  '重新连接失败': 'Reconnect failed', '移除手柄失败': 'Could not forget Joy-Con',
 }));
 
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'SVG', 'PATH', 'CODE', 'PRE']);

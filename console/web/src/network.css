@@ -38,3 +38,23 @@ html[data-theme=dark] .network-row:hover,html[data-theme=dark] .network-row[aria
 @media(max-width:960px){.network-workspace{padding:10px 10px 24px}}
 @media(max-width:760px){.network-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.network-direct-content,.network-lan form{align-items:stretch;flex-direction:column;gap:14px}.network-direct-content .network-action,.network-form-actions{align-self:flex-end}.network-form-fields{width:100%;max-width:none}}
 @media(max-width:420px){.network-heading{align-items:flex-start;flex-direction:column;gap:5px}.network-metrics dd{font-size:15px}.network-section-heading{align-items:flex-start;flex-wrap:wrap}.network-field{grid-template-columns:minmax(0,1fr);gap:6px}.network-configuration>div{grid-template-columns:90px minmax(0,1fr)}.network-row{align-items:flex-start;flex-direction:column;gap:4px}.network-row span{white-space:normal}}
+.joycon-section .network-section-heading button{min-height:34px}
+.joycon-pad{margin:12px 0 8px;font-weight:500;line-height:1.6}
+.joycon-pairing{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:10px 12px;border:1px solid #f1c48f;border-radius:6px;background:#fff6ea;line-height:1.6}
+.joycon-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.joycon-side{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;color:#fff;background:var(--chart-yaw)}.joycon-side[data-side=R]{background:var(--red)}
+.joycon-details{display:grid;gap:3px;flex:1;min-width:0}.joycon-details strong{font-weight:500;overflow-wrap:anywhere}
+.joycon-facts{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-size:12px}.joycon-address{user-select:text}
+.joycon-mapping-heading{margin-top:22px}
+.joycon-tabs{display:flex;gap:6px}.joycon-tabs button{min-height:32px}.joycon-tabs button[aria-selected=true]{border-color:var(--green);color:var(--green)}
+.joycon-tabs .joycon-tab-live{box-shadow:inset 0 -3px 0 var(--green)}.joycon-tabs .badge{padding:2px 5px}
+.joycon-mapping{margin-top:8px}.joycon-mapping svg{display:block;width:100%;max-width:800px;height:auto;margin:0 auto;stroke-width:1}
+.joycon-rail{fill:var(--muted);opacity:.5}
+.joycon-control{fill:#fff;stroke:currentColor;stroke-width:1.2}.joycon-stick-top{fill:var(--line);stroke:currentColor;stroke-width:1}
+.joycon-glyph{fill:currentColor;font-size:10px;font-weight:600}
+.joycon-leader{stroke:var(--muted);stroke-width:1;fill:none}.joycon-bracket{stroke-dasharray:3 3}
+.joycon-label{fill:currentColor;font-size:12px}.joycon-unused{fill:var(--muted);stroke-dasharray:2 3}line.joycon-unused,polyline.joycon-unused{fill:none}
+.joycon-note-live{color:inherit;font-weight:600}
+html[data-theme=dark] .joycon-control{fill:#28323b}
+html[data-theme=dark] .joycon-pairing{background:#3a2e1f;border-color:#8a6235}
+@media(max-width:420px){.joycon-row{flex-wrap:wrap}.joycon-details{flex-basis:calc(100% - 40px)}}
