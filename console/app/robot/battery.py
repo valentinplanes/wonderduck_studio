@@ -24,7 +24,7 @@ def lipo_percent(volts):
     return 100.0
 
 WINDOW_S = 15 * 60
-MIN_SPAN_S = 3 * 60
+MIN_SPAN_S = 10 * 60  # a stand→walk voltage step looks like a steep drain over a short window
 SAMPLE_EVERY_S = 10
 MAX_MINUTES = 600
 

@@ -8,9 +8,9 @@ class BatteryRuntimeTest(unittest.TestCase):
         b = BatteryRuntime()
         self.assertIsNone(b.update(0, 60))
         result = None
-        for t in range(10, 601, 10):  # 1 % per minute for 10 min
+        for t in range(10, 661, 10):  # 1 % per minute for 11 min
             result = b.update(t, 60 - t / 60)
-        self.assertEqual(result, 50)
+        self.assertEqual(result, 49)
 
     def test_flat_charge_and_recharge_give_no_estimate(self):
         b = BatteryRuntime()
