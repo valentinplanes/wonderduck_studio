@@ -2286,6 +2286,11 @@ import { bindMotionInput } from './motion-input.js';
         const requestId = ++nextActionRequestId;
         return session.send({ type: 'action', name, request_id: requestId }) ? requestId : null;
       }
+      for (const button of document.querySelectorAll('[data-gesture]')) button.addEventListener('click', () => {
+        if (!studioActive) return;
+        if (!session.open) { setNotice("浏览器控制尚未连接。", true); return; }
+        session.send({ type: 'action', name: 'gesture', model_id: button.dataset.gesture, request_id: ++nextActionRequestId });
+      });
       const sendAction = (name) => {
         if (!studioActive) return;
         if (!session.open) {
@@ -2816,6 +2821,10 @@ import { bindMotionInput } from './motion-input.js';
           obstacleEnabled.disabled = obstacleDistance.disabled = obstacleDelay.disabled = false;
           updateSettingsState();
         } else if (message.type === "action_result") {
+          if (message.name === 'gesture') {
+            if (!message.accepted) setNotice(message.reason || '机器人拒绝请求', true);
+            return;
+          }
           if (message.name === 'custom_model') {
             if (message.request_id !== customModelRequest) return;
             clearCustomModelRequest();

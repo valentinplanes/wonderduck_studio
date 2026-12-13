@@ -289,6 +289,8 @@ pub(super) enum Action {
     Stop,
     Relax,
     CustomModel,
+    /// An emotion gesture from robotd's player (`g_yes` …), named in `model_id`.
+    Gesture,
 }
 impl Action {
     pub fn mode(self) -> Option<MotionMode> {

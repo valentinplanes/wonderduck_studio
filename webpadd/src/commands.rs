@@ -556,6 +556,9 @@ pub(super) async fn dispatch_action(session: u64, action: Action, model_id: Opti
     if action == Action::CustomModel && !model_id.is_some_and(proto::is_custom_model_id) {
         return action_result(action, Err("自定义模型无效".into()));
     }
+    if action == Action::Gesture && !model_id.is_some_and(is_gesture_name) {
+        return action_result(action, Err("unknown gesture".into()));
+    }
     if action == Action::Shutdown {
         if let Err(reason) = acquire_human(session, state).await {
             return action_result(action, Err(reason));
@@ -708,6 +711,19 @@ pub(super) async fn lease_request(
         .map_err(|_| "控制连接已关闭".to_owned())?
 }
 
+/// A gesture name as robotd's emotion player knows it: `g_` then lowercase words.
+fn is_gesture_name(name: &str) -> bool {
+    name.len() <= 32 && name.strip_prefix("g_").is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'))
+}
+
+#[test]
+fn gesture_names_are_checked() {
+    assert!(is_gesture_name("g_yes_eager"));
+    assert!(!is_gesture_name("g_"));
+    assert!(!is_gesture_name("kick_left"));
+    assert!(!is_gesture_name("g_../x"));
+}
+
 fn action_result(action: Action, result: Result<proto::IntentResult, String>) -> ServerMessage {
     match result {
         Ok(result) => ServerMessage::ActionResult {
@@ -768,7 +784,7 @@ async fn run_action(action: Action, generation: u64, state: &AppState, model_id:
         }
     } else {
         match (action, model_id) {
-            (Action::CustomModel, Some(id)) => vec![proto::Call::RobotDo(proto::DoParams { skill: id.to_owned() })],
+            (Action::CustomModel | Action::Gesture, Some(id)) => vec![proto::Call::RobotDo(proto::DoParams { skill: id.to_owned() })],
             _ => action.calls(),
         }
     };
